@@ -1,0 +1,2 @@
+CREATE TABLE developer_goals (id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, user_id BIGINT NOT NULL, title VARCHAR(120) NOT NULL, target INT NOT NULL, progress INT NOT NULL DEFAULT 0, due_date DATE, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE analytics_snapshots (user_id BIGINT NOT NULL, platform VARCHAR(16) NOT NULL, username VARCHAR(100) NOT NULL, observed_date DATE NOT NULL, metric INT NOT NULL, PRIMARY KEY(user_id,platform,username,observed_date), FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);

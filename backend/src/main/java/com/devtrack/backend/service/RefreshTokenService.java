@@ -47,7 +47,7 @@ public class RefreshTokenService {
         User user = userRepository.findById(userId)
                 .orElseThrow(this::invalidSession);
 
-        if (!user.isEnabled()) {
+        if (!user.isEnabled() || !user.isEmailVerified()) {
             throw invalidSession();
         }
 
@@ -82,7 +82,7 @@ public class RefreshTokenService {
 
         User user = existingToken.getUser();
 
-        if (!user.isEnabled()) {
+        if (!user.isEnabled() || !user.isEmailVerified()) {
             throw invalidSession();
         }
 

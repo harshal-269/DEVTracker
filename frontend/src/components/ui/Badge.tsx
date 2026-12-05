@@ -1,0 +1,2 @@
+import type { ReactNode } from 'react';
+export function Badge({children,tone='neutral'}:{children:ReactNode;tone?:'neutral'|'success'|'warning'|'error'}) {const colors={neutral:'bg-muted text-muted-foreground',success:'bg-success/10 text-success',warning:'bg-warning/10 text-warning',error:'bg-destructive/10 text-destructive'};return <span className={`inline-flex rounded px-2 py-0.5 text-xs font-medium ${colors[tone]}`}>{children}</span>;}

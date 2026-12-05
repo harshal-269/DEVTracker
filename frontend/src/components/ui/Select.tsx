@@ -1,0 +1,2 @@
+import {useId,type SelectHTMLAttributes} from 'react';
+export function Select({label,options,id,className='',...props}:SelectHTMLAttributes<HTMLSelectElement>&{label:string;options:{value:string;label:string}[]}) {const generated=useId();const key=id??generated;return <div className="grid gap-1.5"><label htmlFor={key} className="font-medium">{label}</label><select {...props} id={key} className={`min-h-10 rounded-md border border-input bg-card px-3 py-2 ${className}`}>{options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></div>;}

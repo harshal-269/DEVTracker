@@ -1,0 +1,2 @@
+import {useState} from 'react';
+export function Avatar({name,src}:{name:string;src?:string|null}) {const [failed,setFailed]=useState<string|null>(null);const initials=name.trim().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join('')||'?';return <span className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-medium text-accent-foreground" role="img" aria-label={name}>{src&&failed!==src?<img src={src} alt="" onError={()=>setFailed(src)} className="size-full object-cover"/>:initials}</span>;}

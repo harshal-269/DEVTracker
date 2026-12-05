@@ -3,22 +3,33 @@ package com.devtrack.backend.controller;
 
 import com.devtrack.backend.dto.ApiResponse;
 import com.devtrack.backend.dto.UserResponse;
+
 import com.devtrack.backend.dto.auth.AuthResponse;
 import com.devtrack.backend.dto.auth.LoginRequest;
 import com.devtrack.backend.dto.auth.RegisterRequest;
+import com.devtrack.backend.dto.auth.RegistrationChallengeResponse;
+import com.devtrack.backend.dto.auth.RegistrationSessionResult;
+import com.devtrack.backend.dto.auth.VerifyEmailRequest;
+import com.devtrack.backend.dto.auth.ResendOtpRequest;
 import com.devtrack.backend.dto.auth.RefreshTokenResult;
 import com.devtrack.backend.dto.auth.TokenResponse;
+
 import com.devtrack.backend.exception.UnauthorizedException;
+
 import com.devtrack.backend.service.AuthCookieService;
 import com.devtrack.backend.service.AuthService;
 import com.devtrack.backend.service.RefreshTokenService;
+import com.devtrack.backend.service.RegistrationService;
 
 import jakarta.validation.Valid;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+
 import org.springframework.security.core.Authentication;
+
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,68 +37,107 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final RegistrationService registrationService;
     private final RefreshTokenService refreshTokenService;
     private final AuthCookieService authCookieService;
 
     public AuthController(
             AuthService authService,
+            RegistrationService registrationService,
             RefreshTokenService refreshTokenService,
             AuthCookieService authCookieService
     ) {
         this.authService = authService;
+        this.registrationService = registrationService;
         this.refreshTokenService = refreshTokenService;
         this.authCookieService = authCookieService;
     }
 
-    // ==============================
-    // REGISTER
-    // ==============================
+    // ==========================================
+    // REGISTER - SEND OTP ONLY
+    // ==========================================
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<AuthResponse>> register(
-            @Valid @RequestBody RegisterRequest request
-    ) {
+    public ResponseEntity<ApiResponse<RegistrationChallengeResponse>>
+    register(@Valid @RequestBody RegisterRequest request) {
 
-        AuthResponse authResponse =
-                authService.register(request);
+        RegistrationChallengeResponse result =
+                registrationService.initiateRegistration(request);
 
-        String refreshToken =
-                refreshTokenService.createRefreshToken(
-                        authResponse.user().id()
+        return ResponseEntity
+                .status(HttpStatus.ACCEPTED)
+                .cacheControl(CacheControl.noStore())
+                .body(
+                        ApiResponse.success(
+                                "Verification code sent",
+                                result
+                        )
                 );
+    }
+
+    // ==========================================
+    // VERIFY OTP AND CREATE ACCOUNT
+    // ==========================================
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<ApiResponse<AuthResponse>>
+    verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+
+        RegistrationSessionResult result =
+                registrationService.verifyEmail(request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .header(
                         HttpHeaders.SET_COOKIE,
                         authCookieService
-                                .createRefreshCookie(refreshToken)
+                                .createRefreshCookie(result.refreshToken())
                                 .toString()
                 )
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .cacheControl(CacheControl.noStore())
                 .body(
                         ApiResponse.success(
-                                "Account created successfully",
-                                authResponse
+                                "Email verified and account created successfully",
+                                result.authResponse()
                         )
                 );
     }
 
-    // ==============================
+    // ==========================================
+    // RESEND OTP
+    // ==========================================
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<ApiResponse<RegistrationChallengeResponse>>
+    resendOtp(@Valid @RequestBody ResendOtpRequest request) {
+
+        RegistrationChallengeResponse result =
+                registrationService.resendOtp(request);
+
+        return ResponseEntity
+                .ok()
+                .cacheControl(CacheControl.noStore())
+                .body(
+                        ApiResponse.success(
+                                "New verification code sent",
+                                result
+                        )
+                );
+    }
+
+    // ==========================================
     // LOGIN
-    // ==============================
+    // ==========================================
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(
-            @Valid @RequestBody LoginRequest request
-    ) {
+    public ResponseEntity<ApiResponse<AuthResponse>>
+    login(@Valid @RequestBody LoginRequest request) {
 
-        AuthResponse authResponse =
-                authService.login(request);
+        AuthResponse result = authService.login(request);
 
         String refreshToken =
                 refreshTokenService.createRefreshToken(
-                        authResponse.user().id()
+                        result.user().id()
                 );
 
         return ResponseEntity
@@ -98,43 +148,41 @@ public class AuthController {
                                 .createRefreshCookie(refreshToken)
                                 .toString()
                 )
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .cacheControl(CacheControl.noStore())
                 .body(
                         ApiResponse.success(
                                 "Login successful",
-                                authResponse
+                                result
                         )
                 );
     }
 
-    // ==============================
+    // ==========================================
     // REFRESH ACCESS TOKEN
-    // ==============================
+    // ==========================================
 
     @PostMapping("/refresh")
-    public ResponseEntity<ApiResponse<TokenResponse>> refresh(
+    public ResponseEntity<ApiResponse<TokenResponse>>
+    refresh(
             @CookieValue(
                     name = AuthCookieService.REFRESH_COOKIE_NAME,
                     required = false
-            ) String refreshToken
+            )
+            String refreshToken
     ) {
 
         RefreshTokenResult result =
-                refreshTokenService.rotateRefreshToken(
-                        refreshToken
-                );
+                refreshTokenService.rotateRefreshToken(refreshToken);
 
         return ResponseEntity
                 .ok()
                 .header(
                         HttpHeaders.SET_COOKIE,
                         authCookieService
-                                .createRefreshCookie(
-                                        result.refreshToken()
-                                )
+                                .createRefreshCookie(result.refreshToken())
                                 .toString()
                 )
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .cacheControl(CacheControl.noStore())
                 .body(
                         ApiResponse.success(
                                 "Session refreshed successfully",
@@ -143,16 +191,18 @@ public class AuthController {
                 );
     }
 
-    // ==============================
-    // LOGOUT CURRENT SESSION
-    // ==============================
+    // ==========================================
+    // LOGOUT
+    // ==========================================
 
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<Void>> logout(
+    public ResponseEntity<ApiResponse<Void>>
+    logout(
             @CookieValue(
                     name = AuthCookieService.REFRESH_COOKIE_NAME,
                     required = false
-            ) String refreshToken
+            )
+            String refreshToken
     ) {
 
         refreshTokenService.revokeRefreshToken(refreshToken);
@@ -165,7 +215,7 @@ public class AuthController {
                                 .clearRefreshCookie()
                                 .toString()
                 )
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .cacheControl(CacheControl.noStore())
                 .body(
                         ApiResponse.<Void>success(
                                 "Logged out successfully",
@@ -174,16 +224,15 @@ public class AuthController {
                 );
     }
 
-    // ==============================
+    // ==========================================
     // LOGOUT ALL SESSIONS
-    // ==============================
+    // ==========================================
 
     @PostMapping("/logout-all")
-    public ResponseEntity<ApiResponse<Void>> logoutAll(
-            Authentication authentication
-    ) {
+    public ResponseEntity<ApiResponse<Void>>
+    logoutAll(Authentication authentication) {
 
-        Long userId = getAuthenticatedUserId(authentication);
+        Long userId = extractUserId(authentication);
 
         refreshTokenService.revokeAllUserTokens(userId);
 
@@ -195,7 +244,7 @@ public class AuthController {
                                 .clearRefreshCookie()
                                 .toString()
                 )
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .cacheControl(CacheControl.noStore())
                 .body(
                         ApiResponse.<Void>success(
                                 "All refresh sessions revoked",
@@ -204,38 +253,35 @@ public class AuthController {
                 );
     }
 
-    // ==============================
+    // ==========================================
     // GET CURRENT USER
-    // ==============================
+    // ==========================================
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(
-            Authentication authentication
-    ) {
+    public ResponseEntity<ApiResponse<UserResponse>>
+    getCurrentUser(Authentication authentication) {
 
-        Long userId = getAuthenticatedUserId(authentication);
+        Long userId = extractUserId(authentication);
 
-        UserResponse user =
+        UserResponse result =
                 authService.getCurrentUser(userId);
 
         return ResponseEntity
                 .ok()
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .cacheControl(CacheControl.noStore())
                 .body(
                         ApiResponse.success(
                                 "User retrieved successfully",
-                                user
+                                result
                         )
                 );
     }
 
-    // ==============================
-    // AUTHENTICATED USER ID
-    // ==============================
+    // ==========================================
+    // EXTRACT AUTHENTICATED USER ID
+    // ==========================================
 
-    private Long getAuthenticatedUserId(
-            Authentication authentication
-    ) {
+    private Long extractUserId(Authentication authentication) {
 
         if (authentication == null
                 || !authentication.isAuthenticated()) {
@@ -246,13 +292,12 @@ public class AuthController {
         }
 
         try {
-
             return Long.valueOf(authentication.getName());
 
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException exception) {
 
             throw new UnauthorizedException(
-                    "Invalid user session"
+                    "Invalid authentication"
             );
         }
     }

@@ -1,33 +1,385 @@
-
 @import "tailwindcss";
 
-:root {
-  font-family: Inter, system-ui, sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ========================================
+   DEVTracker — Professional Design System
+   ======================================== */
+
+@theme inline {
+  --color-background: var(--app-background);
+  --color-foreground: var(--app-foreground);
+
+  --color-card: var(--app-card);
+  --color-card-foreground: var(--app-card-foreground);
+
+  --color-primary: var(--app-primary);
+  --color-primary-foreground: var(--app-primary-foreground);
+
+  --color-secondary: var(--app-secondary);
+  --color-secondary-foreground: var(--app-secondary-foreground);
+
+  --color-muted: var(--app-muted);
+  --color-muted-foreground: var(--app-muted-foreground);
+
+  --color-accent: var(--app-accent);
+  --color-accent-foreground: var(--app-accent-foreground);
+
+  --color-border: var(--app-border);
+  --color-input: var(--app-input);
+  --color-ring: var(--app-ring);
+
+  --color-success: var(--app-success);
+  --color-warning: var(--app-warning);
+  --color-destructive: var(--app-destructive);
+
+  --color-sidebar: var(--app-sidebar);
+
+  --color-chart-1: var(--app-chart-1);
+  --color-chart-2: var(--app-chart-2);
+  --color-chart-3: var(--app-chart-3);
+  --color-chart-4: var(--app-chart-4);
+  --color-chart-5: var(--app-chart-5);
+
+  --font-sans: "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 }
+
+/* ========================================
+   LIGHT THEME — DEFAULT
+   ======================================== */
+
+:root {
+  color-scheme: light;
+
+  --app-background: #f8fafc;
+  --app-foreground: #0f172a;
+
+  --app-card: #ffffff;
+  --app-card-foreground: #0f172a;
+
+  --app-primary: #4f46e5;
+  --app-primary-foreground: #ffffff;
+
+  --app-secondary: #f1f5f9;
+  --app-secondary-foreground: #334155;
+
+  --app-muted: #f1f5f9;
+  --app-muted-foreground: #64748b;
+
+  --app-accent: #eef2ff;
+  --app-accent-foreground: #4338ca;
+
+  --app-border: #e2e8f0;
+  --app-input: #94a3b8;
+  --app-ring: #4f46e5;
+
+  --app-success: #15803d;
+  --app-warning: #b45309;
+  --app-destructive: #dc2626;
+
+  --app-sidebar: #ffffff;
+
+  --app-chart-1: #4f46e5;
+  --app-chart-2: #16a34a;
+  --app-chart-3: #0284c7;
+  --app-chart-4: #d97706;
+  --app-chart-5: #db2777;
+
+  --app-shadow-sm:
+    0 1px 2px rgb(15 23 42 / 0.04);
+
+  --app-shadow-md:
+    0 4px 12px rgb(15 23 42 / 0.06);
+
+  --app-shadow-lg:
+    0 12px 32px rgb(15 23 42 / 0.08);
+}
+
+/* ========================================
+   DARK THEME — OPTIONAL
+   ======================================== */
+
+.dark {
+  color-scheme: dark;
+
+  --app-background: #151922;
+  --app-foreground: #f1f5f9;
+
+  --app-card: #1e2430;
+  --app-card-foreground: #f1f5f9;
+
+  --app-primary: #818cf8;
+  --app-primary-foreground: #111827;
+
+  --app-secondary: #293241;
+  --app-secondary-foreground: #e2e8f0;
+
+  --app-muted: #293241;
+  --app-muted-foreground: #94a3b8;
+
+  --app-accent: #303650;
+  --app-accent-foreground: #c7d2fe;
+
+  --app-border: #303846;
+  --app-input: #64748b;
+  --app-ring: #818cf8;
+
+  --app-success: #4ade80;
+  --app-warning: #fbbf24;
+  --app-destructive: #f87171;
+
+  --app-sidebar: #1a202b;
+
+  --app-chart-1: #818cf8;
+  --app-chart-2: #4ade80;
+  --app-chart-3: #38bdf8;
+  --app-chart-4: #fbbf24;
+  --app-chart-5: #f472b6;
+
+  --app-shadow-sm:
+    0 1px 2px rgb(0 0 0 / 0.12);
+
+  --app-shadow-md:
+    0 4px 12px rgb(0 0 0 / 0.15);
+
+  --app-shadow-lg:
+    0 12px 32px rgb(0 0 0 / 0.20);
+}
+
+/* ========================================
+   GLOBAL BASE STYLES
+   ======================================== */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--app-border);
+  }
+
+  html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+
+    background-color: var(--app-background);
+    color: var(--app-foreground);
+
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  svg {
+    vertical-align: middle;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--app-accent);
+    color: var(--app-accent-foreground);
+  }
+}
+
+/* ========================================
+   SCROLLBAR
+   ======================================== */
 
 * {
-  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-input) transparent;
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
 }
 
-#root {
-  min-height: 100vh;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-button:not(:disabled) {
-  cursor: pointer;
+::-webkit-scrollbar-thumb {
+  background-color: var(--app-input);
+  border-radius: 8px;
 }
 
-::selection {
-  background: #8b5cf6;
-  color: white;
+/* ========================================
+   PROFESSIONAL UI UTILITIES
+   ======================================== */
+
+@utility page-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+
+@utility surface-panel {
+  background-color: var(--app-card);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--app-shadow-sm);
+}
+
+@utility shadow-soft {
+  box-shadow: var(--app-shadow-sm);
+}
+
+@utility shadow-panel {
+  box-shadow: var(--app-shadow-md);
+}
+
+@utility shadow-dropdown {
+  box-shadow: var(--app-shadow-lg);
+}
+
+@utility interactive-surface {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover {
+    background-color: var(--app-muted);
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+/* ========================================
+   SUBTLE ANIMATIONS
+   ======================================== */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms ease-out both;
+}
+
+.animate-slide-up {
+  animation: slide-up 220ms ease-out both;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--app-muted) 25%,
+    var(--app-border) 50%,
+    var(--app-muted) 75%
+  );
+
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+  border-radius: var(--radius-md);
+}
+
+/* ========================================
+   ACCESSIBILITY
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

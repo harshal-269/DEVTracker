@@ -135,4 +135,20 @@ public class GlobalExceptionHandler
                         null
                 ));
     }
+
+    @ExceptionHandler(EmailDeliveryException.class)
+    public ResponseEntity<ApiResponse<Void>> handleEmailDelivery(
+            EmailDeliveryException exception
+    ) {
+
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(
+                        ApiResponse.<Void>error(
+                                "Unable to send verification email. "
+                                        + "Please try again later.",
+                                null
+                        )
+                );
+    }
 }

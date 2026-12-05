@@ -1,19 +1,23 @@
 
 package com.devtrack.backend.config;
 
+import com.devtrack.backend.security.AuthRateLimitFilter;
 import com.devtrack.backend.security.CustomUserDetailsService;
 import com.devtrack.backend.security.JwtAuthenticationFilter;
 import com.devtrack.backend.security.RestAccessDeniedHandler;
 import com.devtrack.backend.security.RestAuthenticationEntryPoint;
 import com.devtrack.backend.security.OAuth2AuthenticationSuccessHandler;
 import com.devtrack.backend.security.OAuth2AuthenticationFailureHandler;
+
 import com.devtrack.backend.service.JwtService;
+import com.devtrack.backend.service.RateLimitService;
 
 import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
 
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -28,6 +32,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.CsrfFilter;
 
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -40,21 +45,15 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtService jwtService;
-
     private final CustomUserDetailsService userDetailsService;
-
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
-
     private final RestAccessDeniedHandler accessDeniedHandler;
-
     private final OAuth2AuthenticationSuccessHandler oauthSuccessHandler;
-
     private final OAuth2AuthenticationFailureHandler oauthFailureHandler;
+    private final RateLimitService rateLimitService;
 
     private final String frontendUrl;
-
     private final boolean secureCookie;
-
     private final String sameSite;
 
     public SecurityConfig(
@@ -64,13 +63,11 @@ public class SecurityConfig {
             RestAccessDeniedHandler accessDeniedHandler,
             OAuth2AuthenticationSuccessHandler oauthSuccessHandler,
             OAuth2AuthenticationFailureHandler oauthFailureHandler,
-
+            RateLimitService rateLimitService,
             @Value("${app.frontend.url}")
             String frontendUrl,
-
             @Value("${app.cookie.secure}")
             boolean secureCookie,
-
             @Value("${app.cookie.same-site}")
             String sameSite
     ) {
@@ -81,14 +78,13 @@ public class SecurityConfig {
         this.accessDeniedHandler = accessDeniedHandler;
         this.oauthSuccessHandler = oauthSuccessHandler;
         this.oauthFailureHandler = oauthFailureHandler;
+        this.rateLimitService = rateLimitService;
         this.frontendUrl = frontendUrl;
         this.secureCookie = secureCookie;
         this.sameSite = sameSite;
     }
 
-    // ==========================================
-    // SECURITY CHAIN 1: GOOGLE OAUTH
-    // ==========================================
+    // GOOGLE OAUTH SECURITY
 
     @Bean
     @Order(1)
@@ -97,17 +93,14 @@ public class SecurityConfig {
     ) throws Exception {
 
         http
-
                 .securityMatcher(
                         "/oauth2/authorization/**",
                         "/login/oauth2/code/**"
                 )
 
-                .cors(cors -> cors
-                        .configurationSource(
-                                corsConfigurationSource()
-                        )
-                )
+                .cors(cors -> cors.configurationSource(
+                        corsConfigurationSource()
+                ))
 
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(
@@ -121,8 +114,8 @@ public class SecurityConfig {
 
                 .oauth2Login(oauth -> oauth
 
-                        .authorizationEndpoint(endpoint ->
-                                endpoint.authorizationRequestRepository(
+                        .authorizationEndpoint(endpoint -> endpoint
+                                .authorizationRequestRepository(
                                         new HttpSessionOAuth2AuthorizationRequestRepository()
                                 )
                         )
@@ -133,19 +126,14 @@ public class SecurityConfig {
                 )
 
                 .formLogin(AbstractHttpConfigurer::disable)
-
                 .httpBasic(AbstractHttpConfigurer::disable)
-
                 .logout(AbstractHttpConfigurer::disable)
-
                 .requestCache(AbstractHttpConfigurer::disable);
 
         return http.build();
     }
 
-    // ==========================================
-    // SECURITY CHAIN 2: JWT REST API
-    // ==========================================
+    // REST API SECURITY
 
     @Bean
     @Order(2)
@@ -159,13 +147,13 @@ public class SecurityConfig {
                         userDetailsService
                 );
 
-        http
+        AuthRateLimitFilter rateLimitFilter =
+                new AuthRateLimitFilter(rateLimitService);
 
-                .cors(cors -> cors
-                        .configurationSource(
-                                corsConfigurationSource()
-                        )
-                )
+        http
+                .cors(cors -> cors.configurationSource(
+                        corsConfigurationSource()
+                ))
 
                 .csrf(csrf -> csrf
 
@@ -185,11 +173,8 @@ public class SecurityConfig {
                 )
 
                 .formLogin(AbstractHttpConfigurer::disable)
-
                 .httpBasic(AbstractHttpConfigurer::disable)
-
                 .logout(AbstractHttpConfigurer::disable)
-
                 .requestCache(AbstractHttpConfigurer::disable)
 
                 .exceptionHandling(exception -> exception
@@ -220,6 +205,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/register",
+                                "/api/auth/verify-email",
+                                "/api/auth/resend-otp",
                                 "/api/auth/login",
                                 "/api/auth/refresh",
                                 "/api/auth/logout"
@@ -232,6 +219,11 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
 
+                .addFilterAfter(
+                        rateLimitFilter,
+                        CsrfFilter.class
+                )
+
                 .addFilterBefore(
                         jwtFilter,
                         UsernamePasswordAuthenticationFilter.class
@@ -240,9 +232,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // ==========================================
-    // CSRF TOKEN CONFIGURATION
-    // ==========================================
+    // CSRF CONFIGURATION
 
     @Bean
     public CookieCsrfTokenRepository csrfTokenRepository() {
@@ -259,22 +249,16 @@ public class SecurityConfig {
         );
 
         repository.setCookieCustomizer(cookie -> cookie
-
                 .httpOnly(true)
-
                 .secure(secureCookie)
-
                 .sameSite(sameSite)
-
                 .path("/")
         );
 
         return repository;
     }
 
-    // ==========================================
     // CORS CONFIGURATION
-    // ==========================================
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
@@ -304,6 +288,10 @@ public class SecurityConfig {
                         "Accept",
                         "X-XSRF-TOKEN"
                 )
+        );
+
+        configuration.setExposedHeaders(
+                List.of("Retry-After")
         );
 
         configuration.setAllowCredentials(true);
