@@ -1,5 +1,5 @@
 
-package com.devtrack.backend.security;
+package com.devtrack.backend.service;
 
 import com.devtrack.backend.config.JwtProperties;
 import com.devtrack.backend.entity.User;
