@@ -9,5 +9,5 @@ export async function verify(challengeId:string,otp:string){return (await postWi
 export async function resend(challengeId:string){return (await postWithCsrf<Envelope<Challenge>>('/auth/resend-otp',{challengeId})).data.data;}
 let pending:Promise<User>|null=null;
 export function restore(){if(!pending){pending=(async()=>{const r=await postWithCsrf<Envelope<{accessToken:string}>>('/auth/refresh');setAccessToken(r.data.data.accessToken);return (await api.get<Envelope<User>>('/auth/me')).data.data;})().finally(()=>{pending=null;});}return pending;}
-export async function logout(){await postWithCsrf('/auth/logout');setAccessToken(null);}
+export async function logout(){if(pending)await pending.catch(()=>undefined);await postWithCsrf('/auth/logout');setAccessToken(null);}
 export function googleLogin(){const base=api.defaults.baseURL || 'http://localhost:8080/api';window.location.assign(base.replace(/\/api\/?$/,'')+'/oauth2/authorization/google');}

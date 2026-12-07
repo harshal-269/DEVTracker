@@ -1,0 +1,1 @@
+CREATE TABLE activity_days (user_id BIGINT NOT NULL, platform VARCHAR(16) NOT NULL, username VARCHAR(100) NOT NULL, activity_date DATE NOT NULL, activity_count INT NOT NULL, PRIMARY KEY(user_id,platform,username,activity_date), FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);

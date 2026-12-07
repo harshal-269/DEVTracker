@@ -1,0 +1,2 @@
+import type { Day } from '../components/analytics/Charts';
+export function streaks(days:Day[]){const active=[...new Set(days.filter(d=>d.count>0).map(d=>d.date))].sort();let longest=0,run=0,previous=0;for(const day of active){const t=Date.parse(day+'T00:00:00Z');run=t-previous===86400000?run+1:1;longest=Math.max(longest,run);previous=t;}const today=Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z');return {longest,current:active.length&&today-previous>=0&&today-previous<=86400000?run:0};}

@@ -1,0 +1,4 @@
+# DEVTracker 2.0 — cumulative reporting upgrade
+Extract at project root. No new dependencies or migrations beyond V6. New route /dashboard/reports uses existing authenticated activity history, preferences and workspace endpoints. Reports show recorded dates only and export numeric activity CSV. Workspace progress uses current task state, not historical completion dates.
+
+Verification: run backend .\mvnw.cmd clean compile and .\mvnw.cmd test in IntelliJ; frontend npm run build and npm run lint in VS Code. Test two accounts, verify report isolation, change usernames, check missing data, compare CSV totals with chart totals, test mobile navigation and logout. Check GitHub token remains server-only. Production deployment remains pending; validate TiDB migration, HTTPS cookies, SMTP and OAuth callback before publishing. No paid service added. This patch is not a complete security audit or production certification.

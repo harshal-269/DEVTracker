@@ -45,7 +45,7 @@ public class AnalyticsController {
         return result;
     }
     @GetMapping("/history") public ApiResponse<List<Map<String,Object>>> history(Authentication auth) {
-        return ApiResponse.success("History",jdbc.queryForList("SELECT platform,username,observed_date AS observedDate,metric FROM analytics_snapshots WHERE user_id=? AND observed_date>=? ORDER BY observed_date,platform",Long.parseLong(auth.getName()),java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(89)));
+        return ApiResponse.success("History",jdbc.queryForList("SELECT platform,username,CAST(observed_date AS CHAR) AS observedDate,metric FROM analytics_snapshots WHERE user_id=? AND observed_date>=? ORDER BY observed_date,platform",Long.parseLong(auth.getName()),java.time.LocalDate.now(java.time.ZoneOffset.UTC).minusDays(89)));
     }
     private synchronized ApiResponse<Map<String,Object>> load(String platform, Object username) {
         if (!(username instanceof String name) || name.isBlank()) return ApiResponse.success("Not connected", Map.of("status","not_connected"));

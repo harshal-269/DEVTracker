@@ -1,0 +1,2 @@
+# DEVTracker 2.2
+Cumulative patch based on 2.1. Reference-inspired original neutral shell, collapsible navigation, light/dark toggle and system preference, real workspace task preview and learning progress. Existing routes and backend files retained. No new dependencies or migrations. Extract into D:\DEVTracker after backing up. Run npm run build and npm run lint. TypeScript syntax checked for changed TSX files only; full typecheck, browser rendering and security tests not run here. No third-party branding or assets copied. Existing backend remains unchanged.
