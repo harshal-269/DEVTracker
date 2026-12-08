@@ -11,3 +11,5 @@ let pending:Promise<User>|null=null;
 export function restore(){if(!pending){pending=(async()=>{const r=await postWithCsrf<Envelope<{accessToken:string}>>('/auth/refresh');setAccessToken(r.data.data.accessToken);return (await api.get<Envelope<User>>('/auth/me')).data.data;})().finally(()=>{pending=null;});}return pending;}
 export async function logout(){if(pending)await pending.catch(()=>undefined);await postWithCsrf('/auth/logout');setAccessToken(null);}
 export function googleLogin(){const base=api.defaults.baseURL || 'http://localhost:8080/api';window.location.assign(base.replace(/\/api\/?$/,'')+'/oauth2/authorization/google');}
+
+export function githubLogin(){const base=api.defaults.baseURL || 'http://localhost:8080/api';window.location.assign(base.replace(/\/api\/?$/,'')+'/oauth2/authorization/github');}

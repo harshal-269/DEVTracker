@@ -5,6 +5,9 @@ import com.devtrack.backend.exception.ConflictException;
 import com.devtrack.backend.exception.UnauthorizedException;
 import com.devtrack.backend.service.AuthCookieService;
 import com.devtrack.backend.service.GoogleSessionService;
+import com.devtrack.backend.service.GithubSessionService;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,6 +41,8 @@ public class OAuth2AuthenticationSuccessHandler
             );
 
     private final GoogleSessionService googleSessionService;
+    private final GithubSessionService githubSessionService;
+    private final OAuth2AuthorizedClientService authorizedClients;
     private final AuthCookieService authCookieService;
 
     private final OAuth2AuthenticationFailureHandler failureHandler;
@@ -46,12 +51,16 @@ public class OAuth2AuthenticationSuccessHandler
 
     public OAuth2AuthenticationSuccessHandler(
             GoogleSessionService googleSessionService,
+            GithubSessionService githubSessionService,
+            OAuth2AuthorizedClientService authorizedClients,
             AuthCookieService authCookieService,
             OAuth2AuthenticationFailureHandler failureHandler,
             @Value("${app.frontend.url}") String frontendUrl
     ) {
 
         this.googleSessionService = googleSessionService;
+        this.githubSessionService = githubSessionService;
+        this.authorizedClients = authorizedClients;
         this.authCookieService = authCookieService;
         this.failureHandler = failureHandler;
         this.frontendUrl = frontendUrl;
@@ -68,26 +77,11 @@ public class OAuth2AuthenticationSuccessHandler
         // VALIDATE GOOGLE AUTHENTICATION
         // ==============================
 
-        if (!(authentication instanceof
-                OAuth2AuthenticationToken oauthToken)
-
-                || !"google".equals(
-                oauthToken
-                        .getAuthorizedClientRegistrationId()
-        )
-
-                || !(authentication.getPrincipal()
-                instanceof OidcUser oidcUser)) {
-
-            failureHandler.redirectFailure(
-                    request,
-                    response,
-                    "google_auth_failed"
-            );
-
+        if (!(authentication instanceof OAuth2AuthenticationToken oauthToken)) {
+            failureHandler.redirectFailure(request, response, "oauth_failed");
             return;
         }
-
+        String provider = oauthToken.getAuthorizedClientRegistrationId();
         ResponseCookie refreshCookie;
 
         try {
@@ -96,9 +90,20 @@ public class OAuth2AuthenticationSuccessHandler
             // CREATE GOOGLE USER SESSION
             // ==============================
 
-            String refreshToken =
-                    googleSessionService
-                            .createGoogleSession(oidcUser);
+            String refreshToken;
+            if ("google".equals(provider) && authentication.getPrincipal() instanceof OidcUser oidcUser) {
+                refreshToken = googleSessionService.createGoogleSession(oidcUser);
+            } else if ("github".equals(provider) && authentication.getPrincipal() instanceof OAuth2User githubUser) {
+                var client = authorizedClients.loadAuthorizedClient("github", oauthToken.getName());
+                if (client == null) throw new UnauthorizedException("GitHub authorization missing");
+                try {
+                    refreshToken = githubSessionService.createSession(githubUser, client.getAccessToken().getTokenValue());
+                } finally {
+                    authorizedClients.removeAuthorizedClient("github", oauthToken.getName());
+                }
+            } else {
+                throw new UnauthorizedException("Unsupported OAuth provider");
+            }
 
             refreshCookie =
                     authCookieService
@@ -127,14 +132,14 @@ public class OAuth2AuthenticationSuccessHandler
         } catch (RuntimeException exception) {
 
             log.error(
-                    "Google session creation failed: {}",
+                    "OAuth session creation failed: {}",
                     exception.getClass().getSimpleName()
             );
 
             failureHandler.redirectFailure(
                     request,
                     response,
-                    "google_auth_failed"
+                    "oauth_failed"
             );
 
             return;

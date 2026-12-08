@@ -36,7 +36,7 @@ public class OAuth2AuthenticationFailureHandler
         redirectFailure(
                 request,
                 response,
-                "google_auth_failed"
+                "oauth_failed"
         );
     }
 
@@ -61,7 +61,7 @@ public class OAuth2AuthenticationFailureHandler
             case "account_unavailable" ->
                     "account_unavailable";
 
-            default -> "google_auth_failed";
+            default -> "oauth_failed";
         };
 
         response.setHeader(
