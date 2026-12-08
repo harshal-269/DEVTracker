@@ -57,6 +57,8 @@ public class OAuth2AuthenticationFailureHandler
         String safeErrorCode = switch (errorCode) {
 
             case "account_exists" -> "account_exists";
+            case "link_pending" -> "link_pending";
+            case "link_email_failed" -> "link_email_failed";
 
             case "account_unavailable" ->
                     "account_unavailable";

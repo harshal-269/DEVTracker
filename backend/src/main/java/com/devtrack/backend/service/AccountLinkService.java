@@ -23,9 +23,14 @@ public class AccountLinkService {
  public String start(AccountLinkRequired request){
   var ids=db.query("SELECT id FROM users WHERE email=? AND enabled=TRUE AND email_verified=TRUE FOR UPDATE",(rs,n)->rs.getLong(1),request.email);
   if(ids.isEmpty())throw new UnauthorizedException("Account unavailable");long id=ids.getFirst();
-  if(!limits.isAllowed("link-user:"+id,3,Duration.ofHours(1))||!limits.isAllowed("link-global",60,Duration.ofHours(1)))throw new ConflictException("Try again later");
   if(!db.queryForList("SELECT user_id FROM auth_identities WHERE user_id=? AND provider=?",Long.class,id,request.provider).isEmpty())throw new ConflictException("Provider already connected");
-  if(!db.queryForList("SELECT user_id FROM auth_link_challenges WHERE user_id=? AND sent_at>?",Long.class,id,Timestamp.from(Instant.now().minusSeconds(60))).isEmpty())throw new ConflictException("Try again later");
+  // Reuse only an active challenge for the exact same verified OAuth identity.
+  // Do not reset the attempt counter or send another email during the cooldown.
+  Instant current = Instant.now();
+  var active = db.queryForList("SELECT challenge_id FROM auth_link_challenges WHERE user_id=? AND provider=? AND provider_id=? AND email=? AND consumed=FALSE AND attempts<5 AND expires_at>? AND sent_at>?", String.class, id, request.provider, request.subject, request.email, Timestamp.from(current), Timestamp.from(current.minusSeconds(60)));
+  if (!active.isEmpty()) return active.getFirst();
+  if(!db.queryForList("SELECT user_id FROM auth_link_challenges WHERE user_id=? AND sent_at>?",Long.class,id,Timestamp.from(current.minusSeconds(60))).isEmpty())throw new ConflictException("Try again later");
+  if(!limits.isAllowed("link-user:"+id,3,Duration.ofHours(1))||!limits.isAllowed("link-global",60,Duration.ofHours(1)))throw new ConflictException("Try again later");
   String challenge=UUID.randomUUID().toString(),code=String.format(Locale.ROOT,"%06d",random.nextInt(1000000));Instant now=Instant.now();
   db.update("DELETE FROM auth_link_challenges WHERE user_id=?",id);
   db.update("INSERT INTO auth_link_challenges(user_id,challenge_id,provider,provider_id,email,otp_hash,expires_at,sent_at) VALUES(?,?,?,?,?,?,?,?)",id,challenge,request.provider,request.subject,request.email,hash(challenge,code),Timestamp.from(now.plusSeconds(300)),Timestamp.from(now));

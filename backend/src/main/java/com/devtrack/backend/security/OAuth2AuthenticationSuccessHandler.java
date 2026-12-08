@@ -119,7 +119,18 @@ public class OAuth2AuthenticationSuccessHandler
                 HttpSession session=request.getSession(false); if(session!=null)session.invalidate();
                 response.setHeader("Cache-Control","no-store");
                 response.sendRedirect(frontendUrl+"/auth/callback#link="+challenge);
-            } catch(RuntimeException e) { failureHandler.redirectFailure(request,response,"account_exists"); }
+            } catch (com.devtrack.backend.exception.EmailDeliveryException e) {
+                log.warn("OAuth account-link email delivery failed");
+                failureHandler.redirectFailure(request,response,"link_email_failed");
+            } catch (ConflictException e) {
+                log.info("OAuth account-link request blocked by existing connection or cooldown");
+                failureHandler.redirectFailure(request,response,"link_pending");
+            } catch (UnauthorizedException e) {
+                failureHandler.redirectFailure(request,response,"account_unavailable");
+            } catch (RuntimeException e) {
+                log.error("OAuth account-link creation failed: {}", e.getClass().getSimpleName());
+                failureHandler.redirectFailure(request,response,"oauth_failed");
+            }
             return;
         } catch (ConflictException exception) {
 
