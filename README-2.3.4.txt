@@ -1,0 +1,9 @@
+DEVTracker 2.3.4 — candidate patch, based on 2.3 archives and 2.3.3 AuthPages.
+Back up/commit your local changes first. Extract into D:\DEVTracker.
+Run from root: powershell -NoProfile -ExecutionPolicy Bypass -File .\Apply-Registration-Recovery.ps1
+Backend IntelliJ terminal: .\mvnw.cmd clean compile
+Frontend terminal: npm run build ; npm run lint (run separately in CMD).
+No migration or new Brevo settings. Set GITHUB_TOKEN on backend only, public read-only token. Never commit token. Restart backend after setting it. Test GraphQL access; token type permissions may differ.
+Registration: repeat same email and original password to recover existing challenge; click Resend after cooldown. Original name/password hash, OTP, expiry, failed attempts and resend counts remain intact. Wrong password must not reveal challenge. Existing verified account remains rejected. Lost original password, exhausted attempts or resend quota still require expiry; no manual DB deletion required. Existing 30-minute expiration remains. No automatic resend on repeat registration. Test wrong password, correct password, cooldown, expired OTP, exhausted attempts, expired registration, concurrent requests and existing account. Test reset password regression. Existing API rate limiter unchanged; distributed abuse protection remains future work.
+GitHub: test profile, public events and calendar; check runtime logs for HTTP status. No secrets or upstream bodies logged. Cache failures for 60 seconds. GitHub token is only attached to fixed GitHub URLs, not LeetCode. No guarantee of upstream availability. Existing public-data scope unchanged; avoid granting private repository permissions.
+Full repo clone unavailable; registration source inspected through raw GitHub, other files from archives. Full build and live tests not executed. Compare git diff before pushing. If script anchor mismatch stop and provide actual source.

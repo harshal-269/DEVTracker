@@ -17,9 +17,12 @@ import org.springframework.core.ParameterizedTypeReference;
 public class AnalyticsController {
     private final JdbcTemplate jdbc;
     private final RestClient http;
+    private final String githubToken;
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(AnalyticsController.class);
     private final Map<String, Cached> cache = new ConcurrentHashMap<>();
     private record Cached(long expires, Map<String,Object> data) {}
-    public AnalyticsController(JdbcTemplate jdbc) {
+    public AnalyticsController(JdbcTemplate jdbc, @org.springframework.beans.factory.annotation.Value("${GITHUB_TOKEN:}") String githubToken) {
+        this.githubToken = githubToken.strip();
         this.jdbc = jdbc;
         var factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
         factory.setReadTimeout(Duration.ofSeconds(10));
@@ -57,13 +60,21 @@ public class AnalyticsController {
         cache.entrySet().removeIf(e -> e.getValue().expires() <= now);
         Map<String,Object> data;
         try { data = platform.equals("github") ? githubData(name) : leetcodeData(name); }
-        catch (RuntimeException ex) { data = Map.of("status","unavailable", "username",name); }
+        catch (org.springframework.web.client.RestClientResponseException ex) {
+            int status = ex.getStatusCode().value();
+            log.warn("Analytics upstream {} HTTP {}", platform, status);
+            data = Map.of("status","unavailable", "username",name, "reason", status == 429 || status == 403 ? "rate_or_access_limit" : status == 401 ? "authentication" : status == 404 ? "not_found" : "upstream_error");
+        } catch (RuntimeException ex) { log.warn("Analytics upstream {} failed: {}", platform, ex.getClass().getSimpleName()); data = Map.of("status","unavailable", "username",name); }
         if (cache.size() < 2000) cache.put(key,new Cached(now + ("ok".equals(data.get("status")) ? 300000 : 60000),data));
         return ApiResponse.success("Analytics",data);
     }
     private Map<String,Object> githubData(String name) {
-        var profile = http.get().uri("https://api.github.com/users/{name}",name).header("Accept","application/vnd.github+json").header("User-Agent","DEVTracker").retrieve().body(new ParameterizedTypeReference<Map<String,Object>>(){});
-        var repos = http.get().uri("https://api.github.com/users/{name}/repos?per_page=100&sort=updated",name).header("Accept","application/vnd.github+json").header("User-Agent","DEVTracker").retrieve().body(new ParameterizedTypeReference<List<Map<String,Object>>>(){});
+        var profileRequest = http.get().uri("https://api.github.com/users/{name}",name).header("Accept","application/vnd.github+json").header("User-Agent","DEVTracker");
+        if (!githubToken.isBlank()) profileRequest.header("Authorization", "Bearer " + githubToken);
+        var profile = profileRequest.retrieve().body(new ParameterizedTypeReference<Map<String,Object>>(){});
+        var reposRequest = http.get().uri("https://api.github.com/users/{name}/repos?per_page=100&sort=updated",name).header("Accept","application/vnd.github+json").header("User-Agent","DEVTracker");
+        if (!githubToken.isBlank()) reposRequest.header("Authorization", "Bearer " + githubToken);
+        var repos = reposRequest.retrieve().body(new ParameterizedTypeReference<List<Map<String,Object>>>(){});
         if (profile == null || repos == null) throw new IllegalStateException();
         Map<String,Integer> languages = new TreeMap<>();
         int stars=0;

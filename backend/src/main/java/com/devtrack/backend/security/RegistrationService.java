@@ -120,11 +120,14 @@ public class RegistrationService {
                     pending.getRegistrationExpiresAt()
             )) {
 
-                throw new ConflictException(
-                        "A registration is already pending. "
-                                + "Complete verification or wait "
-                                + "until the registration expires."
-                );
+                // DEVTracker 2.3.4 secure resume
+                if (!passwordEncoder.matches(request.password(), pending.getPasswordHash())) {
+                    throw new ConflictException("A registration is pending. Use the original password or try again after expiration.");
+                }
+                if (!otpService.hasAttemptsRemaining(pending.getFailedAttempts())) {
+                    throw new BadRequestException("Verification attempt limit reached. Try again after registration expires.");
+                }
+                return buildChallengeResponse(pending);
             }
 
         } else {

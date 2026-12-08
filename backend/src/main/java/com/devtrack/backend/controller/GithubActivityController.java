@@ -18,10 +18,11 @@ public class GithubActivityController {
     private final JdbcTemplate jdbc;
     private final RestClient http;
     private final String token;
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GithubActivityController.class);
     private record Entry(Instant expires, Map<String,Object> data) {}
     private final Map<String,Entry> cache = new LinkedHashMap<>();
     public GithubActivityController(JdbcTemplate jdbc, @Value("${GITHUB_TOKEN:}") String token) {
-        this.jdbc=jdbc; this.token=token;
+        this.jdbc=jdbc; this.token=token.strip();
         var factory=new JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build());
         factory.setReadTimeout(Duration.ofSeconds(8));
         http=RestClient.builder().requestFactory(factory).build();
@@ -53,7 +54,7 @@ public class GithubActivityController {
                 for(var e:events) if(e.get("type") instanceof String type && e.get("created_at") instanceof String date && e.get("repo") instanceof Map<?,?> repo && repo.get("name") instanceof String repository) safe.add(Map.of("type",type,"date",date,"repository",repository));
                 result.put("events",safe); result.put("eventsStatus","ok");
             }
-        } catch(RuntimeException ignored) { /* partial response, never expose credentials */ }
+        } catch(org.springframework.web.client.RestClientResponseException ex) { log.warn("GitHub events HTTP {}", ex.getStatusCode().value()); } catch(RuntimeException ex) { log.warn("GitHub events failed: {}", ex.getClass().getSimpleName()); }
         if(!token.isBlank()) try {
             String query="query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}";
             var response=http.post().uri("https://api.github.com/graphql").header("Authorization","Bearer "+token).header("User-Agent","DEVTracker").contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(Map.of("query",query,"variables",Map.of("login",name))).retrieve().body(new ParameterizedTypeReference<Map<String,Object>>(){});
@@ -62,10 +63,10 @@ public class GithubActivityController {
                 for(Object w:weeks) if(w instanceof Map<?,?> week && week.get("contributionDays") instanceof List<?> list) for(Object d:list) if(d instanceof Map<?,?> day && day.get("date") instanceof String date && day.get("contributionCount") instanceof Number count) days.add(Map.of("date",date,"count",count.intValue()));
                 if(!days.isEmpty()) {result.put("days",days);result.put("calendarStatus","ok");}
             }
-        } catch(RuntimeException ignored) { /* optional source */ }
+        } catch(org.springframework.web.client.RestClientResponseException ex) { log.warn("GitHub calendar HTTP {}", ex.getStatusCode().value()); } catch(RuntimeException ex) { log.warn("GitHub calendar failed: {}", ex.getClass().getSimpleName()); }
         result.put("status","ok");result.put("fetchedAt",Instant.now().toString());
         cache.entrySet().removeIf(e->!e.getValue().expires().isAfter(now));
-        if(cache.size()<500) cache.put(key,new Entry(now.plusSeconds(900),result));
+        if(cache.size()<500) cache.put(key,new Entry(now.plusSeconds("ok".equals(result.get("calendarStatus")) && "ok".equals(result.get("eventsStatus")) ? 900 : 60),result));
         return result;
     }
 }
