@@ -71,7 +71,6 @@ public class AuthService {
                 .orElseThrow(this::invalidCredentials);
 
         if (!user.isEnabled()
-                || user.getAuthProvider() != AuthProvider.LOCAL
                 || user.getPasswordHash() == null) {
 
             throw invalidCredentials();

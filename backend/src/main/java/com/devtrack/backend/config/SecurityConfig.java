@@ -206,6 +206,7 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/auth/register",
                                 "/api/auth/verify-email",
+                                "/api/auth/verify-account-link",
                                 "/api/auth/resend-otp",
                                 "/api/auth/login",
                                 "/api/auth/refresh",

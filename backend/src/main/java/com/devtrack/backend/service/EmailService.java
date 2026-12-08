@@ -105,6 +105,12 @@ public class EmailService {
         else sendSmtp(recipient, subject, text, html);
     }
 
+    public void sendAccountLinkEmail(String recipient,String provider,String code) {
+        String subject="Confirm new DEVTracker login method";
+        String text="Only enter this code in DEVTracker if YOU just requested to connect "+provider+" to your existing account. Code: "+code+". Expires in 5 minutes. Never share it. Ignore unexpected requests.";
+        String html="<p>"+text+"</p>";
+        if(production) sendBrevo(recipient,subject,text,html); else sendSmtp(recipient,subject,text,html);
+    }
     private void sendBrevo(String recipient, String subject, String text, String html) {
         try {
             var response = brevo.post().uri("/v3/smtp/email")

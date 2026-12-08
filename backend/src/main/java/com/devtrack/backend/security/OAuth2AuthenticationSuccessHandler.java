@@ -40,6 +40,7 @@ public class OAuth2AuthenticationSuccessHandler
                     OAuth2AuthenticationSuccessHandler.class
             );
 
+    private final com.devtrack.backend.service.AccountLinkService links;
     private final GoogleSessionService googleSessionService;
     private final GithubSessionService githubSessionService;
     private final OAuth2AuthorizedClientService authorizedClients;
@@ -51,6 +52,7 @@ public class OAuth2AuthenticationSuccessHandler
 
     public OAuth2AuthenticationSuccessHandler(
             GoogleSessionService googleSessionService,
+            com.devtrack.backend.service.AccountLinkService links,
             GithubSessionService githubSessionService,
             OAuth2AuthorizedClientService authorizedClients,
             AuthCookieService authCookieService,
@@ -58,6 +60,7 @@ public class OAuth2AuthenticationSuccessHandler
             @Value("${app.frontend.url}") String frontendUrl
     ) {
 
+        this.links=links;
         this.googleSessionService = googleSessionService;
         this.githubSessionService = githubSessionService;
         this.authorizedClients = authorizedClients;
@@ -109,6 +112,15 @@ public class OAuth2AuthenticationSuccessHandler
                     authCookieService
                             .createRefreshCookie(refreshToken);
 
+        } catch (com.devtrack.backend.exception.AccountLinkRequired required) {
+            try {
+                String challenge=links.start(required);
+                SecurityContextHolder.clearContext();
+                HttpSession session=request.getSession(false); if(session!=null)session.invalidate();
+                response.setHeader("Cache-Control","no-store");
+                response.sendRedirect(frontendUrl+"/auth/callback#link="+challenge);
+            } catch(RuntimeException e) { failureHandler.redirectFailure(request,response,"account_exists"); }
+            return;
         } catch (ConflictException exception) {
 
             failureHandler.redirectFailure(

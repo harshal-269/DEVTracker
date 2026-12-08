@@ -63,7 +63,7 @@ public class PasswordRecoveryController {
         if(limits.isAllowed("reset-email:"+hash("limit","email",address),4,Duration.ofMinutes(30)) && limits.isAllowed("reset-global",60,Duration.ofHours(1))) {
             Delivery delivery=tx.execute(status->{
                 Instant now=Instant.now();
-                var ids=db.query("SELECT id FROM users WHERE email=? AND auth_provider='LOCAL' AND enabled=TRUE AND email_verified=TRUE AND password_hash IS NOT NULL FOR UPDATE",(r,n)->r.getLong(1),address);
+                var ids=db.query("SELECT id FROM users WHERE email=? AND enabled=TRUE AND email_verified=TRUE FOR UPDATE",(r,n)->r.getLong(1),address);
                 if(ids.isEmpty())return null;
                 long id=ids.getFirst(); var rows=states("user_id",id); State old=rows.isEmpty()?null:rows.getFirst();
                 boolean same=old!=null && old.window().plusSeconds(1800).isAfter(now);
@@ -95,7 +95,7 @@ public class PasswordRecoveryController {
         Boolean success=tx.execute(status->{
             // Lock user before challenge, matching start's lock order.
             var ids=db.query("SELECT user_id FROM password_reset_tokens WHERE challenge_id=?",(r,n)->r.getLong(1),body.challengeId());if(ids.isEmpty())return false;
-            long id=ids.getFirst();var users=db.query("SELECT id FROM users WHERE id=? AND enabled=TRUE AND email_verified=TRUE AND auth_provider='LOCAL' FOR UPDATE",(r,n)->r.getLong(1),id);if(users.isEmpty())return false;
+            long id=ids.getFirst();var users=db.query("SELECT id FROM users WHERE id=? AND enabled=TRUE AND email_verified=TRUE FOR UPDATE",(r,n)->r.getLong(1),id);if(users.isEmpty())return false;
             var rows=states("challenge_id",body.challengeId());if(rows.isEmpty())return false;State s=rows.getFirst();
             if(s.consumed()||s.resetExpires()==null||!s.resetExpires().isAfter(Instant.now())||!equal(s.resetHash(),hash("reset",s.challenge(),body.resetToken())))return false;
             db.update("UPDATE users SET password_hash=?,updated_at=? WHERE id=?",encoder.encode(body.password()),ts(Instant.now()),id);

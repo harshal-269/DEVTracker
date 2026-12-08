@@ -23,13 +23,15 @@ import java.util.Optional;
 @Service
 public class GoogleAuthService {
 
+    private final AccountLinkService links;
     private final UserRepository userRepository;
     private final UserProfileRepository userProfileRepository;
 
     public GoogleAuthService(
             UserRepository userRepository,
-            UserProfileRepository userProfileRepository
+            UserProfileRepository userProfileRepository, AccountLinkService links
     ) {
+        this.links = links;
         this.userRepository = userRepository;
         this.userProfileRepository = userProfileRepository;
     }
@@ -71,31 +73,9 @@ public class GoogleAuthService {
         email = email.strip()
                 .toLowerCase(Locale.ROOT);
 
-        Optional<User> existingGoogleUser =
-                userRepository
-                        .findByAuthProviderAndProviderId(
-                                AuthProvider.GOOGLE,
-                                providerId
-                        );
-
-        if (existingGoogleUser.isPresent()) {
-
-            return authenticateExistingUser(
-                    existingGoogleUser.get()
-            );
-        }
-
-        // Never automatically link an existing
-        // local account based only on its email.
-
-        if (userRepository.existsByEmailIgnoreCase(email)) {
-
-            throw new ConflictException(
-                    "An account with this email already exists. "
-                            + "Please use your original login method."
-            );
-        }
-
+        Optional<User> existingGoogleUser = links.find("GOOGLE", providerId).flatMap(userRepository::findById);
+        if (existingGoogleUser.isPresent()) return authenticateExistingUser(existingGoogleUser.get());
+        if (userRepository.existsByEmailIgnoreCase(email)) throw new com.devtrack.backend.exception.AccountLinkRequired("GOOGLE",providerId,email);
         return registerGoogleUser(
                 oidcUser,
                 providerId,
@@ -153,6 +133,7 @@ public class GoogleAuthService {
         User savedUser =
                 userRepository.saveAndFlush(user);
 
+        links.bind(savedUser.getId(), "GOOGLE", providerId);
         UserProfile profile = new UserProfile();
 
         profile.setUser(savedUser);
