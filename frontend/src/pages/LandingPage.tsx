@@ -15,7 +15,7 @@ const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-
 const secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 py-3 font-semibold hover:bg-muted';
 
 function Brand() {
-  return <Link to="/" className="inline-flex items-center gap-2 font-semibold text-lg"><span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground"><Code2 size={21}/></span>DEVTracker</Link>;
+  return <Link to="/" className="inline-flex items-center gap-2 font-semibold text-lg"><img src="/devtracker-logo.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg object-contain"/>DEVTracker</Link>;
 }
 function DashboardPreview() {
   return <div className="surface-panel overflow-hidden shadow-panel" aria-label="Illustrative dashboard with sample data">
