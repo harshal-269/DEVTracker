@@ -1,17 +1,25 @@
 <div align="center">
-  <img src="frontend/public/devtracker-logo.png" alt="DEVTracker logo" width="100" />
+  <img src="frontend/public/devtracker-logo.png" width="112" alt="DEVTracker logo" />
   <h1>DEVTracker</h1>
-  <p><strong>Track your code. Measure your progress. Build better habits.</strong></p>
-  <p>A full-stack developer productivity and analytics platform.</p>
-  <a href="https://devtracker-hd.vercel.app"><strong>Live application</strong></a> · <a href="https://github.com/harshal-269/DEVTracker/issues">Report an issue</a>
+  <p><strong>Code with purpose. Track with clarity.</strong></p>
+  <p>Your coding activity, learning progress and developer workspace — in one place.</p>
+  <a href="https://devtracker-hd.vercel.app"><img alt="Live application" src="https://img.shields.io/badge/EXPLORE_LIVE_APP-18181B?style=for-the-badge&logo=vercel&logoColor=white" /></a>
+  <a href="https://github.com/harshal-269/DEVTracker/issues"><img alt="Report an issue" src="https://img.shields.io/badge/REPORT_AN_ISSUE-334155?style=for-the-badge&logo=github&logoColor=white" /></a>
   <br/><br/>
-  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Java-21-ED8B00" alt="Java 21" />
-  <img src="https://img.shields.io/badge/Spring_Boot-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot" />
-  <img src="https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white" alt="MySQL" />
-  <img src="https://img.shields.io/badge/TiDB-Cloud-4479A1" alt="TiDB Cloud" />
+  <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" />
+  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white" />
+  <img alt="TiDB" src="https://img.shields.io/badge/TiDB_Cloud-3454D1?style=flat-square" />
+  <br/>
+  <img alt="Version 2.3.7" src="https://img.shields.io/badge/Version-2.3.7-0F766E?style=flat-square" />
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" />
+  <img alt="OAuth 2.0" src="https://img.shields.io/badge/OAuth-2.0-475569?style=flat-square" />
+  <br/><br/>
+  <a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#local-development">Getting started</a> · <a href="#security-design">Security</a> · <a href="#deployment">Deployment</a>
 </div>
+
+---
 
 ## Overview
 
@@ -28,7 +36,7 @@ DEVTracker brings coding activity, learning progress and personal projects into 
 | Projects | Personal projects and task management |
 | Goals | Progress tracking and deadlines |
 | Reports | Historical snapshots, date filters, rule-based insights and CSV export |
-| Authentication | Email OTP registration, Google OAuth, JWT sessions and password recovery |
+| Authentication | Email OTP registration, Google and GitHub OAuth, verified account linking, JWT sessions and password recovery |
 | Personalization | Profile settings, onboarding and light/dark themes |
 
 ## Architecture
@@ -41,7 +49,7 @@ flowchart TD
     B --> G[GitHub REST and GraphQL]
     B --> L[LeetCode GraphQL]
     B --> E[Email: SMTP or Brevo HTTPS]
-    B --> O[Google OAuth]
+    B --> O[Google and GitHub OAuth]
 ```
 
 The frontend and backend are independently deployed. External analytics requests and credentials are handled by the backend. Flyway manages database schema migrations.
@@ -54,7 +62,7 @@ The frontend and backend are independently deployed. External analytics requests
 | Data and UI | Axios, TanStack Query, Recharts, Lucide, Sonner |
 | Backend | Java 21, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, Maven |
 | Database | MySQL, TiDB Cloud, Hibernate, Flyway |
-| Authentication | JWT, BCrypt, Google OAuth, email OTP, HttpOnly refresh cookies |
+| Authentication | JWT, BCrypt, Google and GitHub OAuth, email OTP, HttpOnly refresh cookies |
 | Deployment | Docker, Render, Vercel, GitHub |
 
 ## Repository structure
@@ -88,7 +96,7 @@ DEVTracker/
 - Java 21 and the Maven wrapper included in the backend
 - Node.js compatible with the project's Vite version (Node 22.12+ recommended) and npm
 - MySQL server, Git and optional IntelliJ IDEA / VS Code
-- Google OAuth credentials and email delivery credentials for authentication
+- Google and GitHub OAuth credentials and email delivery credentials for authentication
 
 ### 1. Clone the repository
 
@@ -118,6 +126,8 @@ Set the following environment variables in your IDE run configuration or shell. 
 | `OTP_SECRET` | Separate Base64-encoded random secret of at least 32 bytes |
 | `GOOGLE_CLIENT_ID` | Google OAuth web client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `GITHUB_CLIENT_ID` | GitHub OAuth application client ID |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth application client secret |
 | `MAIL_USERNAME` | SMTP sender account |
 | `MAIL_PASSWORD` | SMTP app password |
 | `GITHUB_TOKEN` | Optional server-side GitHub token for higher API limits and contribution data |
@@ -125,6 +135,8 @@ Set the following environment variables in your IDE run configuration or shell. 
 Google OAuth local origin: `http://localhost:5173`.
 
 Google OAuth local redirect URI: `http://localhost:8080/login/oauth2/code/google`.
+
+GitHub OAuth local redirect URI: `http://localhost:8080/login/oauth2/code/github`. Use a separate OAuth app for local development.
 
 From the backend directory on Windows:
 
@@ -164,6 +176,7 @@ Open `http://localhost:5173`. The backend listens on port 8080 by default.
 | POST | `/api/auth/login` | Sign in |
 | POST | `/api/auth/refresh` | Refresh session |
 | POST | `/api/auth/logout` | End refresh session |
+| POST | `/api/auth/verify-account-link` | Verify ownership and connect a social identity |
 | GET | `/api/auth/me` | Current user |
 | POST | `/api/auth/forgot-password` | Start password recovery |
 | POST | `/api/auth/reset-password` | Complete password reset |
@@ -171,6 +184,21 @@ Open `http://localhost:5173`. The backend listens on port 8080 by default.
 | GET | `/api/analytics/leetcode` | LeetCode statistics |
 
 Protected endpoints require a Bearer access token. State-changing authentication requests require the configured CSRF header and cookie. This table is a selected overview, not a complete API specification.
+
+## One account, multiple sign-in methods
+
+```mermaid
+flowchart LR
+    E[Email and password] --> U[DEVTracker user]
+    G[Google OAuth] --> V[Verified identity linking]
+    H[GitHub OAuth] --> V
+    V --> U
+    U --> D[(Shared workspace data)]
+```
+
+Existing accounts with matching verified emails require a separate email OTP before a new social identity is linked. Subsequent sign-ins use the linked identity. Different email addresses are not automatically merged. Social users can set a password through the recovery flow.
+
+Migration V8 introduces `auth_identities` and `auth_link_challenges`, backfills existing social identities and retains existing user IDs. Connected-account management and unlinking are not yet included. These flows are implemented; end-to-end regression and security verification remain necessary.
 
 ## Security design
 
@@ -193,7 +221,11 @@ Never commit real credentials, tokens or local environment files. These controls
 
 Production backend configuration additionally uses `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `FRONTEND_URL`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` and `MANAGEMENT_HEALTH_MAIL_ENABLED=false`. Configure the other required backend variables as well. Use the TiDB TLS connection URL and keep credentials private.
 
-Set the Vercel frontend environment variable `VITE_API_BASE_URL` to the deployed backend URL ending in `/api`. Configure the deployed frontend origin and backend OAuth callback in Google Cloud.
+Set the Vercel frontend environment variable `VITE_API_BASE_URL` to the deployed backend URL ending in `/api`. Configure the deployed frontend origin and backend OAuth callback in Google Cloud, and the production callback in the GitHub OAuth app.
+
+- Google: `https://devtracker-r8ws.onrender.com/login/oauth2/code/google`
+- GitHub: `https://devtracker-r8ws.onrender.com/login/oauth2/code/github`
+- Health: `https://devtracker-r8ws.onrender.com/actuator/health`
 
 ## Build and verification
 
@@ -209,7 +241,7 @@ npm run build
 .\mvnw.cmd test
 ```
 
-Manual regression checks should cover registration and OTP resend, Google sign-in, password recovery, session refresh/logout, analytics, workspace CRUD, mobile layouts and production deployment.
+Manual regression checks should cover registration and OTP resend, Google and GitHub sign-in, account linking (including invalid, expired and reused OTPs), password recovery, session refresh/logout, analytics, workspace CRUD, mobile layouts and production deployment.
 
 ## Current limitations and roadmap
 
