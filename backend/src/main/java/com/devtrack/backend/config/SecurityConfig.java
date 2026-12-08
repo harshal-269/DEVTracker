@@ -209,7 +209,8 @@ public class SecurityConfig {
                                 "/api/auth/resend-otp",
                                 "/api/auth/login",
                                 "/api/auth/refresh",
-                                "/api/auth/logout"
+                                "/api/auth/logout",
+                                "/api/auth/forgot-password", "/api/auth/resend-reset-otp", "/api/auth/verify-reset-otp", "/api/auth/reset-password"
                         ).permitAll()
 
                         .requestMatchers(

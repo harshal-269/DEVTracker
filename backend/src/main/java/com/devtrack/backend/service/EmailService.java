@@ -96,6 +96,15 @@ public class EmailService {
         }
     }
 
+    public void sendPasswordResetEmail(String recipient, String otp) {
+        if (!otp.matches("[0-9]{6}")) throw new IllegalArgumentException("Invalid code");
+        String subject = "Reset your password | DEVTracker";
+        String text = "Your password reset code is: " + otp + ". It expires in 5 minutes. If you did not request this, ignore this email.";
+        String html = "<h2>DEVTracker password recovery</h2><p>Your verification code:</p><h1>" + otp + "</h1><p>Expires in 5 minutes. Never share this code. Ignore this email if you did not request it.</p>";
+        if (production) sendBrevo(recipient, subject, text, html);
+        else sendSmtp(recipient, subject, text, html);
+    }
+
     private void sendBrevo(String recipient, String subject, String text, String html) {
         try {
             var response = brevo.post().uri("/v3/smtp/email")

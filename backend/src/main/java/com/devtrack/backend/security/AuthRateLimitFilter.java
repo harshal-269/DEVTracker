@@ -54,6 +54,8 @@ public class AuthRateLimitFilter
             case "/api/auth/resend-otp" -> 10;
 
             case "/api/auth/login" -> 10;
+            case "/api/auth/forgot-password", "/api/auth/resend-reset-otp" -> 5;
+            case "/api/auth/verify-reset-otp", "/api/auth/reset-password" -> 10;
 
             default -> 0;
         };
