@@ -112,7 +112,7 @@ public class EmailService {
         if(production) sendBrevo(recipient,subject,text,html); else sendSmtp(recipient,subject,text,html);
     }
     public void sendProfileActionEmail(String recipient, String purpose, String code) {
-        String action = "DELETE".equals(purpose) ? "permanently delete your DEVTracker account" : "change your DEVTracker password";
+        String action = "DELETE".equals(purpose) ? "permanently delete your DEVTracker account" : purpose.startsWith("UNLINK_") ? "disconnect a sign-in provider from your DEVTracker account" : "change your DEVTracker password";
         String subject = "Confirm DEVTracker account action";
         String text = "Only enter this code if YOU requested to " + action + ". Code: " + code + ". Expires in 5 minutes. Never share it. Ignore unexpected requests.";
         if(production) sendBrevo(recipient,subject,text,"<p>"+text+"</p>"); else sendSmtp(recipient,subject,text,"<p>"+text+"</p>");
