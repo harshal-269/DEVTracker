@@ -1,260 +1,483 @@
+
 <div align="center">
-  <img src="frontend/public/devtracker-logo.png" width="112" alt="DEVTracker logo" />
-  <h1>DEVTracker</h1>
-  <p><strong>Code with purpose. Track with clarity.</strong></p>
-  <p>Your coding activity, learning progress and developer workspace — in one place.</p>
-  <a href="https://devtracker-hd.vercel.app"><img alt="Live application" src="https://img.shields.io/badge/EXPLORE_LIVE_APP-18181B?style=for-the-badge&logo=vercel&logoColor=white" /></a>
-  <a href="https://github.com/harshal-269/DEVTracker/issues"><img alt="Report an issue" src="https://img.shields.io/badge/REPORT_AN_ISSUE-334155?style=for-the-badge&logo=github&logoColor=white" /></a>
-  <br/><br/>
-  <img alt="React 19" src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" />
-  <img alt="Spring Boot" src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white" />
-  <img alt="TiDB" src="https://img.shields.io/badge/TiDB_Cloud-3454D1?style=flat-square" />
-  <br/>
-  <img alt="Version 2.3.7" src="https://img.shields.io/badge/Version-2.3.7-0F766E?style=flat-square" />
-  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" />
-  <img alt="OAuth 2.0" src="https://img.shields.io/badge/OAuth-2.0-475569?style=flat-square" />
-  <br/><br/>
-  <a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#local-development">Getting started</a> · <a href="#security-design">Security</a> · <a href="#deployment">Deployment</a>
+
+# DEVTRACKER
+
+### Your Development Journey. Visualized.
+
+A unified developer productivity and analytics platform for tracking coding activity, managing projects, monitoring goals, and building consistent development habits.
+
+![Version](https://img.shields.io/badge/Version-3.0.2-2563EB?style=for-the-badge)
+![Java](https://img.shields.io/badge/Java-21-E76F00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+
+<br/>
+
+[**Explore Live Application**](https://devtracker-hd.vercel.app/) · [**Report an Issue**](https://github.com/harshal-269/DEVTracker/issues) · [**View Source Code**](https://github.com/harshal-269/DEVTracker)
+
 </div>
 
 ---
 
 ## Overview
 
-DEVTracker brings coding activity, learning progress and personal projects into one developer workspace. Instead of switching between GitHub, LeetCode and separate task trackers, developers can monitor their progress through a unified dashboard.
+DEVTracker is a full-stack developer productivity platform that brings coding analytics, project management, personal goals, and development activity together in a single workspace.
 
-## Features
+Instead of switching between multiple platforms to monitor progress, developers can use DEVTracker to visualize their activity, understand coding patterns, organize projects, and track long-term improvement.
+
+The application is built using a modern React frontend, a Java Spring Boot backend, and a persistent cloud database.
+
+## Key Features
 
 | Module | Capabilities |
-| --- | --- |
-| Dashboard | Developer overview, interactive charts and activity summaries |
-| GitHub | Public profile, repositories, languages, stars, activity and contribution calendar |
-| LeetCode | Problem-solving statistics, difficulty breakdown, activity calendar and streaks |
-| DSA roadmap | Topic-based learning and persistent progress tracking |
-| Projects | Personal projects and task management |
-| Goals | Progress tracking and deadlines |
-| Reports | Historical snapshots, date filters, rule-based insights and CSV export |
-| Authentication | Email OTP registration, Google and GitHub OAuth, verified account linking, JWT sessions and password recovery |
-| Personalization | Profile settings, onboarding and light/dark themes |
+| :--- | :--- |
+| **Developer Dashboard** | Centralized overview of coding activity, progress and productivity |
+| **GitHub Analytics** | Contribution activity, repository insights and coding statistics |
+| **LeetCode Analytics** | Problem-solving statistics, progress and activity insights |
+| **DSA Tracker** | Track data structures and algorithms preparation |
+| **Project Management** | Organize development projects, tasks and milestones |
+| **Goal Management** | Create, monitor and manage development goals |
+| **Reports & Insights** | Visualize development activity and historical progress |
+| **Authentication** | Email authentication, Google OAuth and GitHub OAuth |
+| **Profile Management** | Personal information, profile photos and preferences |
+| **Account Security** | Password management, OTP verification and session controls |
+| **Appearance** | Responsive interface with light and dark themes |
 
-## Architecture
+---
+
+## Technology Stack
+
+<div align="center">
+
+### Frontend
+
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![React Router](https://img.shields.io/badge/React_Router-CA4245?style=flat-square&logo=reactrouter&logoColor=white)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query-FF4154?style=flat-square&logo=reactquery&logoColor=white)
+![Axios](https://img.shields.io/badge/Axios-5A29E4?style=flat-square&logo=axios&logoColor=white)
+![Recharts](https://img.shields.io/badge/Recharts-2563EB?style=flat-square)
+
+### Backend
+
+![Java](https://img.shields.io/badge/Java_21-E76F00?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=flat-square&logo=springsecurity&logoColor=white)
+![Hibernate](https://img.shields.io/badge/Hibernate-59666C?style=flat-square&logo=hibernate&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
+
+### Database & Infrastructure
+
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![TiDB](https://img.shields.io/badge/TiDB-DC382D?style=flat-square)
+![Flyway](https://img.shields.io/badge/Flyway-CC0200?style=flat-square&logo=flyway&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Render](https://img.shields.io/badge/Render-000000?style=flat-square&logo=render&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)
+
+</div>
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart TD
-    U[Browser] --> F[React / TypeScript - Vercel]
-    F -->|HTTPS REST API| B[Spring Boot - Render]
-    B --> D[(MySQL local / TiDB production)]
-    B --> G[GitHub REST and GraphQL]
-    B --> L[LeetCode GraphQL]
-    B --> E[Email: SMTP or Brevo HTTPS]
-    B --> O[Google and GitHub OAuth]
+    U[Developer] --> F[React Frontend]
+    F -->|REST API / HTTPS| B[Spring Boot Backend]
+
+    B --> S[Authentication and Security]
+    B --> A[Analytics Services]
+    B --> W[Developer Workspace]
+
+    S --> O[Google and GitHub OAuth]
+    S --> E[Email and OTP Service]
+
+    A --> G[GitHub API]
+    A --> L[LeetCode Integration]
+
+    S --> D[(Database)]
+    A --> D
+    W --> D
+
+    D --> M[MySQL - Local]
+    D --> T[TiDB - Production]
 ```
 
-The frontend and backend are independently deployed. External analytics requests and credentials are handled by the backend. Flyway manages database schema migrations.
+### Architectural Principles
 
-## Technology stack
+- Separation of frontend and backend responsibilities.
+- REST-based communication between application layers.
+- Centralized authentication and authorization.
+- Modular backend services and reusable frontend components.
+- Persistent storage with version-controlled database migrations.
+- Independent local and production configurations.
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router |
-| Data and UI | Axios, TanStack Query, Recharts, Lucide, Sonner |
-| Backend | Java 21, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, Maven |
-| Database | MySQL, TiDB Cloud, Hibernate, Flyway |
-| Authentication | JWT, BCrypt, Google and GitHub OAuth, email OTP, HttpOnly refresh cookies |
-| Deployment | Docker, Render, Vercel, GitHub |
+---
 
-## Repository structure
+## Application Modules
+
+### Developer Analytics
+
+DEVTracker integrates development activity from external platforms and presents it through a centralized analytics interface.
+
+- GitHub contribution activity.
+- Repository and development statistics.
+- LeetCode problem-solving progress.
+- Coding activity visualization.
+- Historical analytics and productivity insights.
+
+### Developer Workspace
+
+A dedicated workspace for organizing development activities and tracking personal progress.
+
+- Development projects and tasks.
+- DSA preparation tracking.
+- Personal development goals.
+- Progress monitoring.
+- Reports and activity history.
+
+### Authentication & Security
+
+The authentication system supports multiple sign-in methods and account-management workflows.
+
+- Email and password authentication.
+- Google OAuth 2.0.
+- GitHub OAuth 2.0.
+- Email verification using OTP.
+- JWT-based access tokens.
+- Refresh token management.
+- Password recovery.
+- Protected frontend routes.
+- Backend authorization.
+- Account and session management.
+
+### Profile & Personalization
+
+- Editable developer profiles.
+- Profile photo uploads.
+- Account verification status.
+- Authentication provider status.
+- Password management.
+- Light and dark themes.
+- Responsive application layout.
+
+---
+
+## Project Structure
 
 ```text
 DEVTracker/
-├── backend/
-│   ├── src/main/java/com/devtrack/backend/
-│   │   ├── config/
-│   │   ├── controller/
-│   │   ├── dto/
-│   │   ├── entity/
-│   │   ├── repository/
-│   │   ├── security/
-│   │   └── service/
-│   ├── src/main/resources/db/migration/
-│   ├── pom.xml
-│   └── Dockerfile
+│
 ├── frontend/
 │   ├── public/
 │   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── App.tsx
 │   ├── package.json
-│   └── vercel.json
+│   └── vite.config.ts
+│
+├── backend/
+│   ├── src/
+│   │   └── main/
+│   │       ├── java/
+│   │       │   └── com/devtrack/backend/
+│   │       │       ├── controller/
+│   │       │       ├── service/
+│   │       │       ├── repository/
+│   │       │       ├── dto/
+│   │       │       └── exception/
+│   │       └── resources/
+│   │           └── db/migration/
+│   ├── pom.xml
+│   ├── mvnw
+│   └── mvnw.cmd
+│
 └── README.md
 ```
 
-## Local development
+> Simplified representation of the application structure.
+
+---
+
+## Local Development
 
 ### Prerequisites
 
-- Java 21 and the Maven wrapper included in the backend
-- Node.js compatible with the project's Vite version (Node 22.12+ recommended) and npm
-- MySQL server, Git and optional IntelliJ IDEA / VS Code
-- Google and GitHub OAuth credentials and email delivery credentials for authentication
+Ensure the following tools are installed:
 
-### 1. Clone the repository
+- Java Development Kit 21
+- Node.js and npm
+- MySQL Server
+- Git
+- IntelliJ IDEA or another Java IDE
+- Visual Studio Code or another frontend editor
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/harshal-269/DEVTracker.git
 cd DEVTracker
 ```
 
-### 2. Prepare MySQL
+### 2. Configure the Database
+
+Create a local MySQL database.
 
 ```sql
-CREATE DATABASE devtracker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE devtracker;
 ```
 
-Flyway applies the migrations on backend startup. Do not edit previously applied migrations.
+Configure the backend database credentials and required authentication environment variables.
 
-### 3. Configure the backend
+Flyway manages database schema migrations during application startup.
 
-Set the following environment variables in your IDE run configuration or shell. Values below are examples or placeholders, not real credentials.
+### 3. Start the Backend
 
-| Variable | Local value / purpose |
-| --- | --- |
-| `SPRING_PROFILES_ACTIVE` | `local` |
-| `DB_USERNAME` | Local MySQL username |
-| `DB_PASSWORD` | Local MySQL password |
-| `JWT_SECRET` | Base64-encoded random secret of at least 32 bytes |
-| `OTP_SECRET` | Separate Base64-encoded random secret of at least 32 bytes |
-| `GOOGLE_CLIENT_ID` | Google OAuth web client ID |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
-| `GITHUB_CLIENT_ID` | GitHub OAuth application client ID |
-| `GITHUB_CLIENT_SECRET` | GitHub OAuth application client secret |
-| `MAIL_USERNAME` | SMTP sender account |
-| `MAIL_PASSWORD` | SMTP app password |
-| `GITHUB_TOKEN` | Optional server-side GitHub token for higher API limits and contribution data |
+```bash
+cd backend
+```
 
-Google OAuth local origin: `http://localhost:5173`.
-
-Google OAuth local redirect URI: `http://localhost:8080/login/oauth2/code/google`.
-
-GitHub OAuth local redirect URI: `http://localhost:8080/login/oauth2/code/github`. Use a separate OAuth app for local development.
-
-From the backend directory on Windows:
+Windows:
 
 ```powershell
-.\mvnw.cmd clean compile
 .\mvnw.cmd spring-boot:run
 ```
 
-Alternatively, run `BackendApplication` using the configured IntelliJ run configuration. On Linux/macOS use `./mvnw` instead.
-
-### 4. Start the frontend
-
-Create `frontend/.env.local` with:
-
-```dotenv
-VITE_API_BASE_URL=http://localhost:8080/api
-```
-
-From the frontend directory:
+Linux / macOS:
 
 ```bash
-npm ci
+./mvnw spring-boot:run
+```
+
+Backend URL:
+
+```text
+http://localhost:8080
+```
+
+### 4. Start the Frontend
+
+Open another terminal from the project root.
+
+```bash
+cd frontend
+npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The backend listens on port 8080 by default.
+Frontend URL:
 
-## API overview
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | Application health |
-| GET | `/actuator/health` | Service health |
-| GET | `/api/auth/csrf` | CSRF token |
-| POST | `/api/auth/register` | Start registration |
-| POST | `/api/auth/verify-email` | Verify registration OTP |
-| POST | `/api/auth/login` | Sign in |
-| POST | `/api/auth/refresh` | Refresh session |
-| POST | `/api/auth/logout` | End refresh session |
-| POST | `/api/auth/verify-account-link` | Verify ownership and connect a social identity |
-| GET | `/api/auth/me` | Current user |
-| POST | `/api/auth/forgot-password` | Start password recovery |
-| POST | `/api/auth/reset-password` | Complete password reset |
-| GET | `/api/analytics/github` | GitHub statistics |
-| GET | `/api/analytics/leetcode` | LeetCode statistics |
-
-Protected endpoints require a Bearer access token. State-changing authentication requests require the configured CSRF header and cookie. This table is a selected overview, not a complete API specification.
-
-## One account, multiple sign-in methods
-
-```mermaid
-flowchart LR
-    E[Email and password] --> U[DEVTracker user]
-    G[Google OAuth] --> V[Verified identity linking]
-    H[GitHub OAuth] --> V
-    V --> U
-    U --> D[(Shared workspace data)]
+```text
+http://localhost:5173
 ```
 
-Existing accounts with matching verified emails require a separate email OTP before a new social identity is linked. Subsequent sign-ins use the linked identity. Different email addresses are not automatically merged. Social users can set a password through the recovery flow.
+---
 
-Migration V8 introduces `auth_identities` and `auth_link_challenges`, backfills existing social identities and retains existing user IDs. Connected-account management and unlinking are not yet included. These flows are implemented; end-to-end regression and security verification remain necessary.
+## Environment Configuration
 
-## Security design
+### Backend
 
-- BCrypt password hashing and short-lived JWT access tokens.
-- HttpOnly refresh cookies with server-side hashed refresh tokens and rotation.
-- Email verification, OTP expiration, resend cooldowns and attempt limits.
-- CSRF protection, restricted CORS and authentication rate limiting.
-- Backend-only storage of external API credentials.
+Configure the required environment variables through the IDE or hosting platform.
 
-Never commit real credentials, tokens or local environment files. These controls are not a claim of an independent security audit.
+| Variable | Purpose |
+| :--- | :--- |
+| `SPRING_PROFILES_ACTIVE` | Active application environment |
+| `DB_URL` | Database connection URL |
+| `DB_USERNAME` | Database username |
+| `DB_PASSWORD` | Database password |
+| `JWT_SECRET` | JWT signing secret |
+| `OTP_SECRET` | OTP security secret |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret |
+| `GITHUB_CLIENT_ID` | GitHub OAuth client ID |
+| `GITHUB_CLIENT_SECRET` | GitHub OAuth client secret |
+| `GITHUB_TOKEN` | GitHub analytics API authentication |
+| `FRONTEND_URL` | Authorized frontend URL |
+| `MAIL_USERNAME` | Local email configuration |
+| `MAIL_PASSWORD` | Local email credentials |
+| `BREVO_API_KEY` | Production email service |
+| `BREVO_SENDER_EMAIL` | Verified sender email |
+| `BREVO_SENDER_NAME` | Application sender name |
+
+### Frontend
+
+```env
+VITE_API_BASE_URL=http://localhost:8080/api
+```
+
+> Never commit actual credentials, API tokens, OAuth secrets, or production environment files to version control.
+
+---
 
 ## Deployment
 
-| Component | Platform |
-| --- | --- |
+DEVTracker uses independently hosted frontend and backend services with a persistent cloud database.
+
+| Service | Platform |
+| :--- | :--- |
 | Frontend | Vercel |
-| Backend | Render (Docker) |
-| Production database | TiDB Cloud |
-| Production email | Brevo HTTPS API |
+| Backend | Render |
+| Production Database | TiDB Cloud |
+| Local Database | MySQL |
+| Production Email | Brevo |
+| Version Control | GitHub |
 
-Production backend configuration additionally uses `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`, `FRONTEND_URL`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` and `MANAGEMENT_HEALTH_MAIL_ENABLED=false`. Configure the other required backend variables as well. Use the TiDB TLS connection URL and keep credentials private.
+### Live Services
 
-Set the Vercel frontend environment variable `VITE_API_BASE_URL` to the deployed backend URL ending in `/api`. Configure the deployed frontend origin and backend OAuth callback in Google Cloud, and the production callback in the GitHub OAuth app.
+- **Application:** https://devtracker-hd.vercel.app/
+- **Backend:** https://devtracker-r8ws.onrender.com/
+- **Repository:** https://github.com/harshal-269/DEVTracker
 
-- Google: `https://devtracker-r8ws.onrender.com/login/oauth2/code/google`
-- GitHub: `https://devtracker-r8ws.onrender.com/login/oauth2/code/github`
-- Health: `https://devtracker-r8ws.onrender.com/actuator/health`
+The backend uses free-tier hosting. Initial requests may take longer when the service resumes from inactivity.
 
-## Build and verification
+---
+
+## Development Workflow
+
+The project follows a branch-based development workflow.
+
+```mermaid
+flowchart LR
+    A[Local Development] --> B[Build and Test]
+    B --> C[Development Branch]
+    C --> D[Main Branch]
+    D --> E[Production Deployment]
+```
+
+| Branch | Responsibility |
+| :--- | :--- |
+| `development` | Feature development, integration and testing |
+| `main` | Deployment and release management |
+
+### Build Verification
+
+Backend:
+
+```powershell
+.\mvnw.cmd clean compile
+```
+
+Frontend:
 
 ```bash
-# Frontend
 npm run lint
 npm run build
 ```
 
-```powershell
-# Backend (Windows, with test database configuration)
-.\mvnw.cmd clean compile
-.\mvnw.cmd test
-```
+---
 
-Manual regression checks should cover registration and OTP resend, Google and GitHub sign-in, account linking (including invalid, expired and reused OTPs), password recovery, session refresh/logout, analytics, workspace CRUD, mobile layouts and production deployment.
+## Release History
 
-## Current limitations and roadmap
+| Version | Highlights |
+| :--- | :--- |
+| v1.0 | Core application and developer workspace |
+| v2.0 | Analytics, dashboard and authentication improvements |
+| v2.4 | Enhanced GitHub analytics |
+| v2.6 | Profile management and analytics synchronization |
+| v3.0 | Profile photo uploads and application improvements |
+| v3.0.1 | Professional profile redesign |
+| v3.0.2 | Account security and authentication management update |
 
-- Free backend hosting can introduce cold starts and monthly resource limits; continuous availability is not guaranteed.
-- GitHub API quotas are shared across requests using the backend token. Repository and activity results may be bounded.
-- LeetCode integration relies on unofficial endpoints and can be affected by upstream changes.
-- Historical data depends on successful synchronization; it is not a complete reconstruction of all past activity.
-- Further integration testing, security review, performance tuning and hosting improvements are planned.
+### Latest Update — v3.0.2
 
-## Author
+- Independent email verification and password status.
+- Improved password management controls.
+- OTP-protected provider disconnection.
+- Protection against removing the last login method.
+- Refresh session revocation improvements.
+- Existing profile photo functionality retained.
 
-Developed by [Harshal](https://github.com/harshal-269).
+**Release status:** Partial account-management update. Full regression testing is pending.
 
 ---
 
-<div align="center"><strong>DEVTracker</strong> · A developer workspace for continuous learning and progress.</div>
+## Development Roadmap
+
+### Implemented
+
+- [x] Full-stack application architecture
+- [x] JWT authentication and refresh tokens
+- [x] Google and GitHub OAuth
+- [x] Email OTP verification
+- [x] Password recovery
+- [x] GitHub analytics integration
+- [x] LeetCode analytics integration
+- [x] Developer workspace
+- [x] Project and goal management
+- [x] Profile photo uploads
+- [x] Responsive dashboard
+- [x] Cloud database integration
+- [x] Frontend and backend deployment
+
+### In Progress
+
+- [ ] Direct OAuth provider linking from profile
+- [ ] Verified email change functionality
+- [ ] Complete account-management regression testing
+- [ ] Expanded automated test coverage
+- [ ] Analytics performance optimization
+- [ ] Final security review
+- [ ] Stable v3.1 release
+
+---
+
+## Engineering Objectives
+
+DEVTracker was developed to explore practical software engineering concepts through a real-world full-stack application.
+
+The project focuses on:
+
+- Building scalable REST API architectures.
+- Implementing secure authentication workflows.
+- Integrating external developer platforms.
+- Managing relational database schemas.
+- Designing maintainable frontend components.
+- Deploying independently hosted application services.
+- Following structured version-control practices.
+
+---
+
+## Feedback & Issues
+
+Suggestions, bug reports and feature requests are welcome.
+
+[Open an Issue](https://github.com/harshal-269/DEVTracker/issues)
+
+---
+
+## Developer
+
+<div align="center">
+
+### Harshal Darandale
+
+Software Developer · Engineering Student
+
+Java & Spring Boot · Full-Stack Development · Data Structures & Algorithms
+
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/harshal-269)
+[![Portfolio](https://img.shields.io/badge/Portfolio-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://harshal20-portfolio.vercel.app/)
+[![Email](https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:harshaldev20@gmail.com)
+
+</div>
+
+---
+
+<div align="center">
+
+**DEVTRACKER**
+
+*Build consistently. Track intelligently. Improve continuously.*
+
+Developed and maintained by Harshal Darandale.
+
+</div>
