@@ -111,6 +111,12 @@ public class EmailService {
         String html="<p>"+text+"</p>";
         if(production) sendBrevo(recipient,subject,text,html); else sendSmtp(recipient,subject,text,html);
     }
+    public void sendProfileActionEmail(String recipient, String purpose, String code) {
+        String action = "DELETE".equals(purpose) ? "permanently delete your DEVTracker account" : "change your DEVTracker password";
+        String subject = "Confirm DEVTracker account action";
+        String text = "Only enter this code if YOU requested to " + action + ". Code: " + code + ". Expires in 5 minutes. Never share it. Ignore unexpected requests.";
+        if(production) sendBrevo(recipient,subject,text,"<p>"+text+"</p>"); else sendSmtp(recipient,subject,text,"<p>"+text+"</p>");
+    }
     private void sendBrevo(String recipient, String subject, String text, String html) {
         try {
             var response = brevo.post().uri("/v3/smtp/email")

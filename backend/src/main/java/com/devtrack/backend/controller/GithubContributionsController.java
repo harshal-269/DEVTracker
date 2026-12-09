@@ -19,12 +19,13 @@ public class GithubContributionsController {
     private final JdbcTemplate jdbc;
     private final RestClient http;
     private final String token;
+    private final tools.jackson.databind.ObjectMapper mapper;
     private record Entry(Instant fetched, Map<String,Object> data) {}
     private final Map<String,Entry> cache = new LinkedHashMap<>(16, .75f, true);
     private Instant retryAfter = Instant.EPOCH;
     private String failure = "unavailable";
-    public GithubContributionsController(JdbcTemplate jdbc, @Value("${GITHUB_TOKEN:}") String token) {
-        this.jdbc=jdbc; this.token=token.strip();
+    public GithubContributionsController(JdbcTemplate jdbc, tools.jackson.databind.ObjectMapper mapper, @Value("${GITHUB_TOKEN:}") String token) {
+        this.jdbc=jdbc; this.mapper=mapper; this.token=token.strip();
         var factory=new JdkClientHttpRequestFactory(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build());
         factory.setReadTimeout(Duration.ofSeconds(10));
         http=RestClient.builder().requestFactory(factory).build();
@@ -51,8 +52,9 @@ public class GithubContributionsController {
     private synchronized Map<String,Object> load(String name,int days) {
         Instant now=Instant.now(); String key=name.toLowerCase(Locale.ROOT)+":"+days;
         Entry old=cache.get(key);
+        if(old==null){try{var rows=jdbc.query("SELECT fetched_at,payload FROM github_contribution_cache WHERE cache_key=? AND fetched_at>UTC_TIMESTAMP()-INTERVAL 24 HOUR",(rs,n)->new Entry(rs.getTimestamp(1).toInstant(),mapper.readValue(rs.getString(2),new tools.jackson.core.type.TypeReference<Map<String,Object>>(){})),key);if(!rows.isEmpty())old=rows.getFirst();}catch(RuntimeException ignored){}}
         if(old!=null && old.fetched().plusSeconds(900).isAfter(now)) return old.data();
-        if(token.isBlank()) return Map.of("status","not_configured");
+        if(token.isBlank()) return fallback(old,"not_configured");
         if(retryAfter.isAfter(now)) return fallback(old,failure);
         try {
             var response=http.post().uri("https://api.github.com/graphql").header("Authorization","Bearer "+token).header("User-Agent","DEVTracker").contentType(org.springframework.http.MediaType.APPLICATION_JSON)
@@ -75,6 +77,7 @@ public class GithubContributionsController {
             }
             Map<String,Object> result=new LinkedHashMap<>(); result.put("status","ok");result.put("username",name);result.put("days",days);result.put("fetchedAt",now.toString());result.put("repositories",repos.values().stream().toList());result.put("capped",capped);
             if(data.get("rateLimit") instanceof Map<?,?> rate && rate.get("remaining") instanceof Number n && n.intValue()==0) {failure="rate_limited";retryAfter=rate.get("resetAt") instanceof String s?Instant.parse(s):now.plusSeconds(900);}
+            try{jdbc.update("INSERT INTO github_contribution_cache(cache_key,fetched_at,payload) VALUES(?,?,?) ON DUPLICATE KEY UPDATE fetched_at=VALUES(fetched_at),payload=VALUES(payload)",key,java.sql.Timestamp.from(now),mapper.writeValueAsString(result));jdbc.update("DELETE FROM github_contribution_cache WHERE fetched_at<UTC_TIMESTAMP()-INTERVAL 24 HOUR");}catch(RuntimeException ignored){}
             cache.put(key,new Entry(now,result));while(cache.size()>200) cache.remove(cache.keySet().iterator().next());return result;
         } catch(RestClientResponseException ex) {
             int code=ex.getStatusCode().value();failure=code==401?"token_invalid":code==403||code==429?"rate_limited_or_forbidden":"unavailable";retryAfter=now.plusSeconds(code==401?900:code==403||code==429?300:60);return fallback(old,failure);

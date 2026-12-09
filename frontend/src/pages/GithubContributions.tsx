@@ -11,7 +11,7 @@ type Data = {status:string;reason?:string;repositories?:Repo[];fetchedAt?:string
 const messages:Record<string,string>={not_connected:'Add a GitHub username in Settings.',not_configured:'GitHub analytics token is not configured on the server.',token_invalid:'The server GitHub token is invalid, revoked or expired. An administrator must replace it.',rate_limited_or_forbidden:'GitHub temporarily limited or denied the request. Try again later.',rate_limited:'GitHub API quota is exhausted. Try again after the quota resets.',unavailable:'GitHub contribution data is temporarily unavailable.'};
 export default function GithubContributions({id}:{id:number}) {
  const [days,setDays]=useState(90);
- const q=useQuery({queryKey:['analytics',id,'external-contributions',days],queryFn:async()=>(await api.get<Envelope<Data>>('/analytics/github/contributions',{params:{days},timeout:30000})).data.data,staleTime:900000,retry:false});
+ const q=useQuery({queryKey:['analytics',id,'external-contributions',days],queryFn:async()=>(await api.get<Envelope<Data>>('/analytics/github/contributions',{params:{days},timeout:30000})).data.data,staleTime:900000,refetchInterval:900000,refetchOnWindowFocus:true,retry:false});
  const d=q.data;const repos=d?.repositories??[];
  const total=(key:'commits'|'pullRequests'|'issues'|'reviews')=>repos.reduce((sum,r)=>sum+r[key],0);
  const metrics=[['External repositories',repos.length],['Commits',total('commits')],['Pull requests opened',total('pullRequests')],['Issues opened',total('issues')],['PR reviews',total('reviews')]] as const;
