@@ -1,23 +1,52 @@
 
 <div align="center">
 
-# DEVTRACKER
+  <img src="./frontend/public/devtracker-logo.png" width="130" height="130" alt="DEVTracker Logo"/>
 
-### Your Development Journey. Visualized.
+  <h1>DEVTracker</h1>
 
-A unified developer productivity and analytics platform for tracking coding activity, managing projects, monitoring goals, and building consistent development habits.
+  <h3>Track. Analyze. Evolve.</h3>
 
-![Version](https://img.shields.io/badge/Version-3.0.2-2563EB?style=for-the-badge)
-![Java](https://img.shields.io/badge/Java-21-E76F00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+  <p>
+    A unified developer analytics and productivity platform.<br/>
+    Transform your coding activity into meaningful insights.
+  </p>
 
-<br/>
+  <br/>
 
-[**Explore Live Application**](https://devtracker-hd.vercel.app/) · [**Report an Issue**](https://github.com/harshal-269/DEVTracker/issues) · [**View Source Code**](https://github.com/harshal-269/DEVTracker)
+  <img src="https://img.shields.io/badge/VERSION-3.0.2-22C55E?style=for-the-badge&labelColor=0D1117" alt="Version"/>
+  <img src="https://img.shields.io/badge/STATUS-ACTIVE_DEVELOPMENT-22C55E?style=for-the-badge&labelColor=0D1117" alt="Status"/>
+
+  <br/><br/>
+
+  <a href="https://devtracker-hd.vercel.app/">
+    <img src="https://img.shields.io/badge/LAUNCH_APPLICATION-16A34A?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Application"/>
+  </a>
+  <a href="https://github.com/harshal-269/DEVTracker/issues">
+    <img src="https://img.shields.io/badge/REPORT_ISSUE-161B22?style=for-the-badge&logo=github&logoColor=white" alt="Report Issue"/>
+  </a>
+
+  <br/><br/>
+
+  <img src="https://img.shields.io/badge/Java_21-0D1117?style=flat-square&logo=openjdk&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Spring_Boot-0D1117?style=flat-square&logo=springboot&logoColor=6DB33F"/>
+  <img src="https://img.shields.io/badge/React-0D1117?style=flat-square&logo=react&logoColor=61DAFB"/>
+  <img src="https://img.shields.io/badge/TypeScript-0D1117?style=flat-square&logo=typescript&logoColor=3178C6"/>
+  <img src="https://img.shields.io/badge/MySQL-0D1117?style=flat-square&logo=mysql&logoColor=4479A1"/>
+  <img src="https://img.shields.io/badge/Docker-0D1117?style=flat-square&logo=docker&logoColor=2496ED"/>
+
+  <br/><br/>
+
+  <a href="#overview">Overview</a> •
+  <a href="#key-features">Features</a> •
+  <a href="#system-architecture">Architecture</a> •
+  <a href="#local-development">Installation</a> •
+  <a href="#development-roadmap">Roadmap</a>
 
 </div>
+
+---
+
 
 ---
 
